@@ -1,3 +1,4 @@
+---
 name: Container Scan
 
 on:
@@ -16,7 +17,7 @@ on:
         description: Exit code when vulnerabilities are found ('1' to fail, '0' to warn)
         required: false
         type: string
-        default: '1'
+        default: "1"
       ignore-unfixed:
         description: Ignore vulnerabilities that do not have an available fix
         required: false
@@ -30,6 +31,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   trivy:
@@ -38,6 +40,10 @@ jobs:
     steps:
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@v0.36.0
+        env:
+          # Only forward GITHUB_TOKEN credentials when scanning ghcr.io images.
+          TRIVY_USERNAME: ${{ startsWith(inputs.image, 'ghcr.io/') && github.actor || '' }}
+          TRIVY_PASSWORD: ${{ startsWith(inputs.image, 'ghcr.io/') && secrets.GITHUB_TOKEN || '' }}
         with:
           image-ref: ${{ inputs.image }}
           format: ${{ inputs.format }}
